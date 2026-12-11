@@ -403,11 +403,11 @@
       <div class="hint" id="filPickHint"></div>
     </div>
     <div class="field">
-      <label for="passInput">キャンセル用パスワード <span class="req">*</span></label>
+      <label for="passInput">キャンセル用コード <span class="req">*</span></label>
       <input id="passInput" type="password" placeholder="キャンセル時に使う合言葉" autocomplete="off">
     </div>
     <button class="btn" id="reserveBtn">予約する</button>
-    <div class="hint">※ 同じ時間に同じフィラメントを別の機械では使えません。キャンセルは予約枠をもう一度タップし、このパスワードを入力します。大事なパスワードの使い回しは避けてください。</div>
+    <div class="hint">※ 同じ時間に同じフィラメントを別の機械では使えません。キャンセルは予約枠をもう一度タップし、このコードを入力します。大事なパスワードをコードに使い回すのは避けてください。</div>
   </section>
 </div>
 
@@ -417,8 +417,8 @@
     <h3>予約をキャンセル</h3>
     <div class="modal-info" id="cancelInfo"></div>
     <div class="field">
-      <label for="cancelPass">予約時のパスワード</label>
-      <input id="cancelPass" type="password" placeholder="パスワード" autocomplete="off">
+      <label for="cancelPass">予約時のコード</label>
+      <input id="cancelPass" type="password" placeholder="コード" autocomplete="off">
     </div>
     <div class="modal-actions">
       <button class="btn ghost" id="cancelModalClose">閉じる</button>
@@ -1007,7 +1007,7 @@ function renderSlots(){
     }
   }
   html+='</div>';
-  html+=`<div class="hint">空き枠をタップで選択（連続${state.maxHours}枠まで）。予約済み枠をタップし、予約時のパスワードでキャンセルできます。予約枠の色は予約者ごとに異なります。</div>`;
+  html+=`<div class="hint">空き枠をタップで選択（連続${state.maxHours}枠まで）。予約済み枠をタップし、予約時のコードでキャンセルできます。予約枠の色は予約者ごとに異なります。</div>`;
   $('slotArea').innerHTML=html;
 
   $('slotArea').querySelectorAll('.slot.free').forEach(el=>{
@@ -1067,7 +1067,7 @@ async function doReserve(){
   if(!state.studentId){ toast('ログインし直してください', true); return; }
   if(state.selectedHours.length===0){ toast('時間枠を選んでください', true); return; }
   if(!fid){ toast('フィラメントを選んでください', true); return; }
-  if(!pass){ toast('キャンセル用パスワードを入力してください', true); $('passInput').focus(); return; }
+  if(!pass){ toast('キャンセル用コードを入力してください', true); $('passInput').focus(); return; }
 
   const btn=$('reserveBtn');
   btn.disabled=true; btn.textContent='予約中…';
@@ -1123,7 +1123,7 @@ function closeCancelModal(){
 async function execCancel(){
   if(!cancelTargetGroup) return;
   const pass=($('cancelPass').value||'');
-  if(!pass){ toast('パスワードを入力してください', true); $('cancelPass').focus(); return; }
+  if(!pass){ toast('コードを入力してください', true); $('cancelPass').focus(); return; }
   const btn=$('cancelModalExec');
   btn.disabled=true; btn.textContent='処理中…';
   try{
