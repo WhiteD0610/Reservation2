@@ -404,7 +404,7 @@
     </div>
     <div class="field">
       <label for="passInput">キャンセル用コード <span class="req">*</span></label>
-      <input id="passInput" type="password" placeholder="キャンセル時に使う合言葉" autocomplete="off">
+      <input id="passInput" type="text" placeholder="キャンセル時に使う合言葉" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     </div>
     <button class="btn" id="reserveBtn">予約する</button>
     <div class="hint">※ 同じ時間に同じフィラメントを別の機械では使えません。キャンセルは予約枠をもう一度タップし、このコードを入力します。大事なパスワードをコードに使い回すのは避けてください。</div>
@@ -418,7 +418,7 @@
     <div class="modal-info" id="cancelInfo"></div>
     <div class="field">
       <label for="cancelPass">予約時のコード</label>
-      <input id="cancelPass" type="password" placeholder="コード" autocomplete="off">
+      <input id="cancelPass" type="text" placeholder="コード" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     </div>
     <div class="modal-actions">
       <button class="btn ghost" id="cancelModalClose">閉じる</button>
