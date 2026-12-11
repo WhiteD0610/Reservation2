@@ -60,19 +60,37 @@
   .quota-note.zero{color:var(--full);background:var(--full-bg);font-weight:600;}
   .quota-note b{color:var(--accent);}
   .quota-note.zero b{color:var(--full);}
-  .pending-item{
-    border:1px solid var(--taken);background:var(--full-bg);border-radius:10px;
-    padding:10px;margin-bottom:8px;
-  }
-  .pending-info{font-size:13px;margin-bottom:8px;}
-  .pending-info b{color:var(--full);}
-  .pending-input{display:flex;gap:8px;align-items:center;}
-  .pending-input input{
-    flex:1 1 auto;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;
-    font-size:15px;background:#fff;color:var(--ink);font-family:inherit;
-  }
-  .pending-input .btn{flex:0 0 auto;width:auto;padding:9px 16px;}
   .row-between{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;}
+
+  /* --- ログイン画面 --- */
+  .login-screen{
+    position:fixed;inset:0;z-index:200;background:var(--bg);
+    display:flex;align-items:center;justify-content:center;padding:24px;
+  }
+  .login-box{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:28px 24px;max-width:340px;width:100%;text-align:center;
+  }
+  .login-icon{margin-bottom:8px;}
+  .login-box h2{margin:0 0 4px;font-size:20px;}
+  .login-desc{margin:0 0 18px;color:var(--ink-soft);font-size:13px;}
+  .login-box input{
+    width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;
+    font-size:17px;text-align:center;letter-spacing:.08em;margin-bottom:12px;
+    background:#fff;color:var(--ink);font-family:inherit;
+  }
+  .login-box input:focus{outline:2px solid var(--accent);border-color:var(--accent);}
+  .login-error{color:var(--full);font-size:13px;margin-top:10px;}
+  .login-screen.hidden{display:none;}
+
+  /* --- 使用禁止枠 --- */
+  .slot.blocked{background:#eceff2;border-color:#d7dde3;cursor:default;}
+  .slot.blocked .t{color:#9aa5b1;}
+  .slot.blocked .s{color:#9aa5b1;}
+  .slot .mine-tag{
+    display:inline-block;margin-left:4px;font-size:9px;font-weight:700;
+    background:rgba(0,0,0,.14);border-radius:4px;padding:0 4px;vertical-align:middle;
+  }
 
   /* --- カレンダー --- */
   .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
@@ -285,33 +303,65 @@
   .ov-mode.open{color:var(--free);background:var(--free-bg);}
   .ov-mode.lock{color:var(--full);background:var(--full-bg);}
   .ov-item .icon-btn{margin-left:auto;}
+  .block-ctl .block-row{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap;}
+  .block-lbl{font-size:12px;color:var(--ink-soft);width:34px;flex:0 0 auto;}
+  .block-tilde{color:var(--ink-soft);}
+  .block-ctl input[type=date], .block-ctl select{
+    flex:1 1 auto;min-width:90px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;
+    font-size:14px;background:#fff;color:var(--ink);font-family:inherit;
+  }
+  .blk-item{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);
+    border-radius:8px;margin-bottom:6px;background:#fff;font-size:13px;
+  }
+  .blk-date{font-variant-numeric:tabular-nums;font-weight:600;flex:0 0 auto;}
+  .blk-time{color:var(--full);font-size:12px;}
+  .blk-item .icon-btn{margin-left:auto;}
 </style>
 </head>
 <body>
+<!-- ログイン画面（学生番号） -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-box">
+    <div class="login-icon" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="52" height="52">
+        <rect x="7" y="13" width="34" height="24" rx="4" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+        <rect x="11" y="18" width="11" height="8" rx="1.5" fill="var(--accent)" opacity="0.18"/>
+        <circle cx="16.5" cy="22" r="2.6" fill="var(--accent)"/>
+        <path d="M11 28.5c1-2.4 3-3.6 5.5-3.6s4.5 1.2 5.5 3.6" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="27" y1="20" x2="36" y2="20" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="27" y1="25" x2="36" y2="25" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        <line x1="27" y1="30" x2="33" y2="30" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+      </svg>
+    </div>
+    <h2>機械予約</h2>
+    <p class="login-desc">学生番号を入力してください</p>
+    <input id="studentIdInput" type="text" inputmode="numeric" autocomplete="off" placeholder="学生番号">
+    <button class="btn" id="loginBtn">ログイン</button>
+    <div id="loginError" class="login-error hidden"></div>
+  </div>
+</div>
+
 <div class="wrap">
   <header>
     <h1>機械予約</h1>
-    <p>予約者を選び、日付・機械・時間枠・フィラメントを選んで予約します（連続は最大2時間）。</p>
+    <p>日付・機械・時間枠・フィラメントを選んで予約します（連続は最大2時間）。</p>
   </header>
 
-  <!-- 予約者（常設） -->
+  <!-- ログイン中ユーザー（常設） -->
   <section class="card" id="userCard">
-    <div class="field" style="margin-bottom:8px;">
-      <label for="userSelect">予約者</label>
-      <select id="userSelect"><option value="">読み込み中…</option></select>
+    <div class="row-between" style="margin:0;">
+      <div style="min-width:0;">
+        <div class="hint" style="margin:0;">ログイン中</div>
+        <div id="userName" style="font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</div>
+      </div>
+      <button class="btn ghost sm" id="logoutBtn">別の学生番号</button>
     </div>
-    <div id="quotaNote" class="quota-note hidden"></div>
+    <div id="quotaNote" class="quota-note hidden" style="margin-top:10px;"></div>
     <div class="row-between">
       <span class="hint" style="margin:0;">フィラメントの登録・編集はこちら →</span>
       <button class="btn ghost sm" id="openFilBtn">フィラメント管理</button>
     </div>
-  </section>
-
-  <!-- 記録が必要な予約（未記録があるときだけ表示） -->
-  <section class="card hidden" id="pendingCard">
-    <h2 style="color:var(--full);">使用量の記録が必要です</h2>
-    <div class="hint" style="margin:0 0 10px;">使い終わった予約の使用量(g)を記録してください。記録するまで新しい予約はできません。</div>
-    <div id="pendingList"></div>
   </section>
 
   <!-- カレンダー -->
@@ -435,6 +485,29 @@
       </div>
       <div id="ovList" style="margin-top:10px;"></div>
     </div>
+    <div class="admin-dates">
+      <label class="admin-sec-label">使用禁止の設定</label>
+      <div class="hint" style="margin:0 0 8px;">期間と時間帯を選んで、まとめて使用禁止/解除できます。受付開放前の日でも設定できます。終日禁止は 0時〜24時 にします。</div>
+      <div class="block-ctl">
+        <div class="block-row">
+          <span class="block-lbl">期間</span>
+          <input id="blockStart" type="date">
+          <span class="block-tilde">〜</span>
+          <input id="blockEnd" type="date">
+        </div>
+        <div class="block-row">
+          <span class="block-lbl">時間</span>
+          <select id="blockStartHour"></select>
+          <span class="block-tilde">〜</span>
+          <select id="blockEndHour"></select>
+        </div>
+        <div class="date-ctl" style="margin-top:4px;">
+          <button class="btn ghost sm" id="blockSetBtn">使用禁止にする</button>
+          <button class="btn ghost sm" id="blockClearBtn">禁止を解除</button>
+        </div>
+      </div>
+      <div id="blockList" style="margin-top:10px;"></div>
+    </div>
     <div class="modal-actions" style="margin-top:12px;">
       <button class="btn ghost" id="adminModalClose">閉じる</button>
       <button class="btn" id="adminSaveBtn">保存</button>
@@ -466,10 +539,10 @@ const state = {
   monthCounts:{}, slotsPerDay:0,
   windowStart:null, windowEnd:null, serverToday:null, openDates:[],
   machines:[], openHour:0, closeHour:24, maxHours:2,
-  users:[],
+  studentId:'', currentName:'',   // ログイン情報
   ownFilaments:[], sharedFilaments:[], sharedWithMe:[],
-  pending:[],           // 使用量が未記録の完了予約
   filamentBusy:{},
+  blockedHours:[],       // 選択日の使用禁止時間（'all' or [時,...]）
   selectedFilamentId:'',
   selectedDate:null,
   selectedMachine:null,
@@ -477,14 +550,15 @@ const state = {
   selectedHours:[],
   adminSeq:[],         // 機械ボタンのクリック履歴（隠しコマンド判定用）
   adminPass:'',        // 認証済みの管理者パスワードを一時保持
-  adminOverrides:{}    // 予約日の個別設定
+  adminOverrides:{},   // 予約日の個別設定
+  adminBlocked:{}      // 使用禁止時間
 };
 
 const DOW = ['日','月','火','水','木','金','土'];
 const $ = id => document.getElementById(id);
 
-/* 予約者は常にプルダウンの実値を読む（状態のズレを防ぐ） */
-function currentUser(){ return ($('userSelect').value || '').trim(); }
+/* ログイン中の予約者名 */
+function currentUser(){ return state.currentName || ''; }
 
 /* ---- ユーティリティ ---- */
 function pad(n){ return (n<10?'0':'')+n; }
@@ -529,20 +603,35 @@ function colorToCss(c){
   return map[s] || map[s.toLowerCase()] || '#c7d0d9';
 }
 
+/* 予約者名から決定的に色を生成（予約枠の色分け用）。
+   自分の予約は常に同じ色、他人も名前ごとに一定の色になる。 */
+function nameColor(name){
+  const s=String(name||'');
+  let h=0;
+  for(let i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))>>>0; }
+  const hue=h%360;
+  const sat=62, light=86;           // 背景は淡く
+  return {
+    bg:`hsl(${hue},${sat}%,${light}%)`,
+    border:`hsl(${hue},${sat}%,${light-16}%)`,
+    ink:`hsl(${hue},${Math.min(sat+8,70)}%,32%)`
+  };
+}
+
 /* ============================================================
-   初期化
-   ※ イベント登録を最初に済ませてから通信する。
-     （読み込み中に予約者を選んでも取りこぼさないようにするため）
+   初期化・ログイン
    ============================================================ */
 async function init(){
   $('dowRow').innerHTML = DOW.map((d,i)=>
     `<div class="dow ${i===0?'sun':''}${i===6?'sat':''}">${d}</div>`).join('');
 
-  // --- イベント登録（通信より先に行う） ---
+  // --- イベント登録 ---
+  $('loginBtn').onclick=()=>doLogin(false);
+  $('studentIdInput').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(false); });
+  $('logoutBtn').onclick=logout;
   $('prevM').onclick=()=>changeMonth(-1);
   $('nextM').onclick=()=>changeMonth(1);
   $('reserveBtn').onclick=doReserve;
-  $('userSelect').onchange=onUserChange;
   $('openFilBtn').onclick=openFilModal;
   $('filModalClose').onclick=()=>$('filModal').classList.add('hidden');
   $('addOwnBtn').onclick=()=>showFilForm({owner:'own'});
@@ -556,126 +645,86 @@ async function init(){
   $('adminSaveBtn').onclick=saveAdminLimits;
   $('ovOpenBtn').onclick=()=>applyOverride('open');
   $('ovLockBtn').onclick=()=>applyOverride('lock');
+  $('blockSetBtn').onclick=()=>applyBlocked('block');
+  $('blockClearBtn').onclick=()=>applyBlocked('unblock');
 
   const now=new Date();
   state.viewYear=now.getFullYear();
   state.viewMonth=now.getMonth();
 
-  // --- 設定・カレンダー・利用者一覧を1回の通信でまとめて取得 ---
-  const month = monthStr(state.viewYear, state.viewMonth);
-  $('monthLabel').textContent = state.viewYear+'年 '+(state.viewMonth+1)+'月';
-  $('calLoading').classList.remove('hidden');
-
-  let boot;
-  try{
-    boot = await api({action:'bootstrap', month:month});
-  }catch(e){
-    $('calLoading').classList.add('hidden');
-    toast('サーバに接続できません。URL設定を確認してください。', true);
-    return;
+  // 保存した学生番号があれば自動ログイン
+  const savedSid = localStorage.getItem('resv_sid') || '';
+  if(savedSid){
+    $('studentIdInput').value = savedSid;
+    await doLogin(true);
+  }else{
+    setTimeout(()=>$('studentIdInput').focus(), 100);
   }
-  $('calLoading').classList.add('hidden');
+}
 
-  // 1) カレンダー
-  const md = boot.month || {};
+function showLoginError(m){ const e=$('loginError'); e.textContent=m; e.classList.remove('hidden'); }
+function hideLoginError(){ $('loginError').classList.add('hidden'); }
+
+// 月データを状態に反映（ログイン・月移動で共通）
+function applyMonthData(md){
   state.monthCounts=md.counts||{};
   state.slotsPerDay=md.slotsPerDay||0;
   state.windowStart=md.windowStart||null;
   state.windowEnd=md.windowEnd||null;
   state.serverToday=md.today||null;
   state.openDates=md.openDates||[];
-  renderCalendar();
-
-  // 2) 設定（機械タブ）
-  const cfg = boot.config || {};
-  state.machines=cfg.machines||[]; state.openHour=cfg.openHour||0;
-  state.closeHour=cfg.closeHour||24; state.maxHours=cfg.maxHours||2;
-  renderMachineTabs();
-
-  // 3) 利用者一覧（記憶した予約者があれば裏でフィラメント等を読み込む）
-  applyUsers({users: boot.users || []});
 }
 
-/* ---- 予約者一覧 ---- */
-async function loadUsers(){
-  let d;
-  try{ d = await api({action:'listUsers'}); }
-  catch(e){ d = {users:[]}; }
-  applyUsers(d);
-}
-
-// 取得済みの利用者一覧を画面に反映（初期化の並列取得からも呼ぶ）
-function applyUsers(d){
-  state.users = (d && d.users) || [];
-  const sel=$('userSelect');
-  if(state.users.length===0){
-    sel.innerHTML='<option value="">（usersシートに名前を追加してください）</option>';
-    return;
-  }
-  const saved = localStorage.getItem('resv_user') || '';
-  sel.innerHTML = '<option value="">選択してください</option>' +
-    state.users.map(u=>`<option value="${escapeHtml(u)}"${u===saved?' selected':''}>${escapeHtml(u)}</option>`).join('');
-  // 記憶した予約者の残枠・フィラメントは裏で読み込む（カレンダー表示を妨げない）
-  if(saved && state.users.includes(saved)) onUserChange();
-}
-
-async function onUserChange(){
-  const name=currentUser();
-  if(name) localStorage.setItem('resv_user', name);
-  state.selectedFilamentId='';
-  await Promise.all([refreshQuota(), loadFilaments(), loadPending()]);
-  renderFilPicker();
-}
-
-/* 未記録の完了予約を取得して表示 */
-async function loadPending(){
-  const name=currentUser();
-  if(!name){ state.pending=[]; renderPending(); return; }
+// 学生番号でログイン。silent=true は自動ログイン（失敗しても静かに戻す）
+async function doLogin(silent){
+  const sid=($('studentIdInput').value||'').trim();
+  if(!sid){ if(!silent) showLoginError('学生番号を入力してください'); return; }
+  const btn=$('loginBtn'); btn.disabled=true; btn.textContent='確認中…';
+  const month=monthStr(state.viewYear, state.viewMonth);
   try{
-    const d=await api({action:'pendingRecords', name:name});
-    state.pending=d.pending||[];
+    const d=await api({action:'login', studentId:sid, month:month});
+    state.studentId=sid; state.currentName=d.name;
+    localStorage.setItem('resv_sid', sid);
+    $('userName').textContent=d.name;
+
+    const cfg=d.config||{};
+    state.machines=cfg.machines||[]; state.openHour=cfg.openHour||0;
+    state.closeHour=cfg.closeHour||24; state.maxHours=cfg.maxHours||2;
+    applyMonthData(d.month||{});
+
+    $('monthLabel').textContent = state.viewYear+'年 '+(state.viewMonth+1)+'月';
+    renderMachineTabs();
+    renderCalendar();
+
+    $('loginScreen').classList.add('hidden');
+    hideLoginError();
+
+    // 残枠・フィラメントは裏で
+    refreshQuota();
+    loadFilaments().then(()=>renderFilPicker());
   }catch(e){
-    state.pending=[];
+    if(silent){
+      localStorage.removeItem('resv_sid');
+      setTimeout(()=>$('studentIdInput').focus(), 100);
+    }else{
+      showLoginError(e.message || '学生番号が見つかりません');
+    }
   }
-  renderPending();
+  btn.disabled=false; btn.textContent='ログイン';
 }
 
-function renderPending(){
-  const card=$('pendingCard'), list=$('pendingList');
-  if(!state.pending.length){ card.classList.add('hidden'); list.innerHTML=''; return; }
-  list.innerHTML = state.pending.map(p=>{
-    const [yy,mm,dd]=p.date.split('-');
-    const range = p.hours.length
-      ? `${pad(Math.min(...p.hours))}:00〜${pad(Math.max(...p.hours)+1)}:00` : '';
-    return `<div class="pending-item">`+
-      `<div class="pending-info"><b>${Number(mm)}月${Number(dd)}日</b> ${range} ／ `+
-        `${escapeHtml(machineLabel(p.machine))}`+
-        (p.filamentLabel?` ／ ${escapeHtml(p.filamentLabel)}`:'')+`</div>`+
-      `<div class="pending-input">`+
-        `<input type="number" min="0" step="0.1" inputmode="decimal" placeholder="使用量 (g)" data-g="${escapeHtml(p.groupId)}">`+
-        `<button class="btn" data-rec="${escapeHtml(p.groupId)}">記録</button>`+
-      `</div></div>`;
-  }).join('');
-  card.classList.remove('hidden');
-  list.querySelectorAll('[data-rec]').forEach(b=>{
-    b.onclick=()=>recordUsage(b.getAttribute('data-rec'));
-  });
-}
-
-async function recordUsage(gid){
-  const inp=$('pendingList').querySelector(`input[data-g="${gid}"]`);
-  const v=inp ? inp.value.trim() : '';
-  if(v===''){ toast('使用量(g)を入力してください', true); if(inp) inp.focus(); return; }
-  const grams=Number(v);
-  if(!(grams>=0)){ toast('使用量は0以上の数値で入力してください', true); return; }
-  try{
-    await api({action:'recordUsage', name:currentUser(), groupId:gid, grams:grams});
-    toast('記録しました');
-    await Promise.all([loadPending(), loadFilaments()]);
-    renderFilPicker();
-  }catch(e){
-    toast(e.message, true);
-  }
+function logout(){
+  localStorage.removeItem('resv_sid');
+  state.studentId=''; state.currentName='';
+  state.selectedDate=null; state.selectedHours=[]; state.selectedFilamentId='';
+  state.selectedMachine=null; state.dayReservations=[];
+  $('reserveSection').classList.add('hidden');
+  $('slotArea').innerHTML='<div class="empty-note">日付を選ぶと空き時間枠が表示されます。</div>';
+  $('daySectionTitle').textContent='日付を選んでください';
+  $('studentIdInput').value='';
+  $('loginScreen').classList.remove('hidden');
+  hideLoginError();
+  setTimeout(()=>$('studentIdInput').focus(), 100);
 }
 
 /* ---- 残り予約可能枠 ---- */
@@ -740,7 +789,6 @@ function fpickCard(f, zone){
       (badge?`<span class="fpick-badge">${escapeHtml(badge)}</span>`:'')+
       `<div class="fpick-name">${escapeHtml(filName(f))}</div>`+
       (f.note?`<div class="fpick-sub">${escapeHtml(f.note)}</div>`:'')+
-      ((f.remaining!=='' && f.remaining!=null)?`<div class="fpick-sub" style="${Number(f.remaining)<0?'color:var(--full);':''}">残 ${escapeHtml(String(f.remaining))}g</div>`:'')+
       (busy?`<div class="fpick-busy">同時間<br>使用中</div>`:'')+
     `</div>`;
 }
@@ -780,12 +828,7 @@ async function loadMonth(){
   $('calLoading').classList.remove('hidden');
   try{
     const data = await api({action:'getMonth', month:monthStr(state.viewYear,state.viewMonth)});
-    state.monthCounts=data.counts||{};
-    state.slotsPerDay=data.slotsPerDay||0;
-    state.windowStart=data.windowStart||null;
-    state.windowEnd=data.windowEnd||null;
-    state.serverToday=data.today||null;
-    state.openDates=data.openDates||[];
+    applyMonthData(data);
   }catch(e){
     toast(e.message, true);
   }
@@ -906,13 +949,21 @@ async function loadDay(){
     const data = await api({action:'getDay', date:state.selectedDate, machine:state.selectedMachine});
     state.dayReservations=data.reservations||[];
     state.filamentBusy=data.filamentBusy||{};
+    state.blockedHours=data.blockedHours||[];
   }catch(e){
     toast(e.message, true);
-    state.dayReservations=[]; state.filamentBusy={};
+    state.dayReservations=[]; state.filamentBusy={}; state.blockedHours=[];
   }
   $('slotLoading').classList.add('hidden');
   renderSlots();
   renderFilPicker();
+}
+
+/* 指定時間が使用禁止か */
+function isHourBlocked(h){
+  const b=state.blockedHours;
+  if(b==='all') return true;
+  return Array.isArray(b) && b.indexOf(h)>=0;
 }
 
 /* ---- 時間枠グリッド ---- */
@@ -925,18 +976,28 @@ function renderSlots(){
   if(isToday){
     state.selectedHours = state.selectedHours.filter(h => slotStartMs(state.selectedDate, h) > nowMs);
   }
+  // 禁止になった選択枠は外す
+  state.selectedHours = state.selectedHours.filter(h => !isHourBlocked(h));
+  const me = currentUser();
   let html='<div class="slots">';
   for(let h=state.openHour; h<state.closeHour; h++){
     const r=taken[h];
     const sel = state.selectedHours.includes(h);
     const isPastSlot = isToday && slotStartMs(state.selectedDate, h) <= nowMs;
+    const blocked = isHourBlocked(h);
     if(r){
-      html+=`<div class="slot taken" data-hour="${h}" data-group="${r.groupId}">`+
-            `<div class="t">${hourLabel(h)}</div>`+
-            `<div class="s">予約済</div>`+
-            `<div class="who">${escapeHtml(r.name||'')}</div>`+
-            (r.filamentLabel?`<div class="fil">${escapeHtml(r.filamentLabel)}</div>`:'')+
+      // 予約者ごとに色分け
+      const c=nameColor(r.name);
+      const style=`background:${c.bg};border-color:${c.border};`;
+      const mine = (r.name===me) ? '<span class="mine-tag">自分</span>' : '';
+      html+=`<div class="slot taken" data-hour="${h}" data-group="${r.groupId}" style="${style}">`+
+            `<div class="t" style="color:${c.ink}">${hourLabel(h)}</div>`+
+            `<div class="s" style="color:${c.ink}">予約済${mine}</div>`+
+            `<div class="who" style="color:${c.ink}">${escapeHtml(r.name||'')}</div>`+
+            (r.filamentLabel?`<div class="fil" style="color:${c.ink};opacity:.8">${escapeHtml(r.filamentLabel)}</div>`:'')+
             `</div>`;
+    }else if(blocked){
+      html+=`<div class="slot blocked"><div class="t">${hourLabel(h)}</div><div class="s">使用禁止</div></div>`;
     }else if(isPastSlot){
       html+=`<div class="slot disabled"><div class="t">${hourLabel(h)}</div><div class="s">終了</div></div>`;
     }else{
@@ -946,7 +1007,7 @@ function renderSlots(){
     }
   }
   html+='</div>';
-  html+=`<div class="hint">空き枠をタップで選択（連続${state.maxHours}枠まで）。予約済み枠をタップし、予約時のパスワードでキャンセルできます。</div>`;
+  html+=`<div class="hint">空き枠をタップで選択（連続${state.maxHours}枠まで）。予約済み枠をタップし、予約時のパスワードでキャンセルできます。予約枠の色は予約者ごとに異なります。</div>`;
   $('slotArea').innerHTML=html;
 
   $('slotArea').querySelectorAll('.slot.free').forEach(el=>{
@@ -1001,11 +1062,9 @@ function updateReserveSection(){
 
 /* ---- 予約実行 ---- */
 async function doReserve(){
-  const name=currentUser();
   const pass=($('passInput').value||'');
   const fid=state.selectedFilamentId;
-  if(!name){ toast('予約者を選んでください', true); return; }
-  if(state.pending.length){ toast('先に使い終わった予約の使用量を記録してください', true); $('pendingCard').scrollIntoView({behavior:'smooth'}); return; }
+  if(!state.studentId){ toast('ログインし直してください', true); return; }
   if(state.selectedHours.length===0){ toast('時間枠を選んでください', true); return; }
   if(!fid){ toast('フィラメントを選んでください', true); return; }
   if(!pass){ toast('キャンセル用パスワードを入力してください', true); $('passInput').focus(); return; }
@@ -1018,7 +1077,7 @@ async function doReserve(){
       date:state.selectedDate,
       machine:state.selectedMachine,
       hours:state.selectedHours,
-      name:name,
+      studentId:state.studentId,
       password:pass,
       filamentId:fid
     });
@@ -1103,9 +1162,6 @@ async function openFilModal(){
 function filItemHtml(f, zone){
   const meta=[f.material,f.color,f.note].filter(Boolean).join(' / ');
   const sh=(f.sharers||[]).filter(Boolean);
-  const remHtml = (f.remaining!=='' && f.remaining!=null)
-    ? `<div class="fil-meta" style="${Number(f.remaining)<0?'color:var(--full);font-weight:600;':''}">残量 ${escapeHtml(String(f.remaining))}g${Number(f.remaining)<0?'（要補充）':''}</div>`
-    : '';
   const thumb = f.photo
     ? `<div class="fil-thumb"><img src="${f.photo}" alt=""></div>`
     : `<div class="fil-thumb"><span class="fil-chip" style="background:${escapeHtml(colorToCss(f.color))}"></span></div>`;
@@ -1114,7 +1170,6 @@ function filItemHtml(f, zone){
     `<div class="fil-body">`+
       `<div class="fil-name">${escapeHtml(filName(f))}</div>`+
       (meta?`<div class="fil-meta">${escapeHtml(meta)}</div>`:'')+
-      remHtml+
       (sh.length?`<div class="fil-meta" style="color:var(--accent);">共同利用：${escapeHtml(sh.join('・'))}</div>`:'')+
     `</div>`+
     `<div class="fil-acts">`+
@@ -1167,9 +1222,6 @@ function showFilForm(opt){
       `</div>`+
       `<div class="field"><label>メモ（任意）</label>`+
         `<input id="filNote" type="text" placeholder="メーカー名など" value="${f?escapeHtml(f.note):''}"></div>`+
-      `<div class="field"><label>残量（g・任意）</label>`+
-        `<input id="filRemaining" type="number" min="0" step="1" inputmode="numeric" placeholder="例）1000" value="${f&&f.remaining!==''&&f.remaining!=null?escapeHtml(String(f.remaining)):''}">`+
-        `<div class="hint">使用量を記録すると自動で減ります。補充したらここを直してください。</div></div>`+
       (isShared ? '' :
         `<div class="field"><label>共同利用者（任意）</label>`+
           `<div class="sharer-row">`+
@@ -1298,8 +1350,6 @@ async function saveFilament(id, isShared){
   if(!color){ toast('色を入力してください', true); $('filColor').focus(); return; }
 
   const payload={ material:material, color:color, note:note };
-  const remRaw=($('filRemaining').value||'').trim();
-  payload.remaining = remRaw==='' ? '' : Number(remRaw);
   if(!isShared) payload.sharers = formSharers;
   // 新規は常に写真を送る。編集は触ったときだけ送る（未変更なら既存を維持）
   if(!id || formPhotoTouched) payload.photo = formPhoto || '';
@@ -1397,6 +1447,90 @@ function renderAdminList(d){
   state.adminOverrides = d.overrides || {};
   if(state.serverToday) $('ovDate').min = state.serverToday;
   renderOvList();
+
+  // 使用禁止の設定
+  state.adminBlocked = d.blocked || {};
+  setupBlockControls();
+  renderBlockedList();
+}
+
+/* 使用禁止UIの時刻プルダウンを用意（初回のみ） */
+let blockCtrlReady=false;
+function setupBlockControls(){
+  if(blockCtrlReady) return;
+  blockCtrlReady=true;
+  const sh=$('blockStartHour'), eh=$('blockEndHour');
+  let so='', eo='';
+  for(let h=0;h<=24;h++){
+    const lab=pad(h)+':00';
+    if(h<24) so+=`<option value="${h}">${lab}</option>`;
+    if(h>0)  eo+=`<option value="${h}"${h===24?' selected':''}>${lab}</option>`;
+  }
+  sh.innerHTML=so; eh.innerHTML=eo; // 既定: 0時〜24時（終日）
+  if(state.serverToday){ $('blockStart').min=state.serverToday; $('blockEnd').min=state.serverToday; }
+}
+
+/* 使用禁止一覧（日付ごとに時間帯を範囲表示） */
+function hoursToRanges(arr){
+  if(arr==='all') return '終日';
+  const a=arr.slice().sort((x,y)=>x-y);
+  const parts=[]; let s=a[0], p=a[0];
+  for(let i=1;i<a.length;i++){
+    if(a[i]===p+1){ p=a[i]; }
+    else { parts.push(pad(s)+':00〜'+pad(p+1)+':00'); s=a[i]; p=a[i]; }
+  }
+  if(a.length) parts.push(pad(s)+':00〜'+pad(p+1)+':00');
+  return parts.join('、');
+}
+
+function renderBlockedList(){
+  const b=state.adminBlocked||{};
+  const keys=Object.keys(b).filter(k=>b[k]).sort();
+  const el=$('blockList');
+  if(keys.length===0){
+    el.innerHTML='<div class="empty-note">使用禁止の設定はありません。</div>';
+    return;
+  }
+  el.innerHTML=keys.map(dt=>
+    `<div class="blk-item">`+
+      `<span class="blk-date">${escapeHtml(dt)}</span>`+
+      `<span class="blk-time">${escapeHtml(hoursToRanges(b[dt]))}</span>`+
+      `<button class="icon-btn" data-blkclear="${escapeHtml(dt)}">この日を解除</button>`+
+    `</div>`
+  ).join('');
+  el.querySelectorAll('[data-blkclear]').forEach(btn=>{
+    btn.onclick=()=>clearBlockedDay(btn.getAttribute('data-blkclear'));
+  });
+}
+
+async function applyBlocked(mode){
+  const sd=$('blockStart').value, ed=$('blockEnd').value||$('blockStart').value;
+  const shv=Number($('blockStartHour').value), ehv=Number($('blockEndHour').value);
+  if(!sd){ toast('開始日を選んでください', true); return; }
+  if(shv>=ehv){ toast('時間帯の指定が正しくありません', true); return; }
+  try{
+    const d=await api({action:'setBlocked', password:state.adminPass,
+      startDate:sd, endDate:ed, startHour:shv, endHour:ehv, mode:mode});
+    state.adminBlocked=d.blocked||{};
+    renderBlockedList();
+    toast(mode==='block'?'使用禁止に設定しました':'禁止を解除しました');
+    if(state.selectedDate) loadDay();  // 開いている日のグリッドに反映
+  }catch(e){
+    toast(e.message, true);
+  }
+}
+
+async function clearBlockedDay(dt){
+  try{
+    const d=await api({action:'setBlocked', password:state.adminPass,
+      startDate:dt, endDate:dt, startHour:0, endHour:24, mode:'unblock'});
+    state.adminBlocked=d.blocked||{};
+    renderBlockedList();
+    toast('解除しました');
+    if(state.selectedDate) loadDay();
+  }catch(e){
+    toast(e.message, true);
+  }
 }
 
 /* 個別設定の一覧 */
